@@ -7,14 +7,14 @@ export default function FeaturedMinumanSection({
   onSelectRecipe,
   toggleFavorite,
   favorites,
+  onNavigate,
 }) {
   const [visibleMinuman, setVisibleMinuman] = useState(new Set());
   const minumanRefs = useRef([]);
   const safeFavorites = Array.isArray(favorites) ? favorites : [];
 
   useEffect(() => {
-    const currentRefs = minumanRefs.current; // Simpan ref.current ke variabel
-
+    const currentRefs = minumanRefs.current;
     const observerMinuman = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -37,21 +37,22 @@ export default function FeaturedMinumanSection({
     });
 
     return () => {
-      // Gunakan variabel di dalam cleanup
       currentRefs.forEach((ref) => {
         if (ref) observerMinuman.unobserve(ref);
       });
     };
-  }, [featuredMinuman]); // Tambahkan dependency
+  }, [featuredMinuman]);
 
-  // ... sisa kode tidak berubah
   return (
     <section>
       <div className="flex items-center justify-between mb-6 md:mb-8">
         <h2 className="text-xl md:text-3xl font-bold text-slate-800">
           Resep Minuman
         </h2>
-        <button className="text-slate-500 hover:text-slate-600 font-medium text-xs md:text-sm transition-colors duration-200 hover:underline">
+        <button
+          onClick={onNavigate}
+          className="text-slate-500 hover:text-slate-600 font-medium text-xs md:text-sm transition-colors duration-200 hover:underline"
+        >
           Lihat Semua
         </button>
       </div>
@@ -69,9 +70,9 @@ export default function FeaturedMinumanSection({
           >
             <div
               onClick={() => onSelectRecipe(recipe)}
-              className="relative cursor-pointer bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-2xl shadow-indigo-500/5 hover:shadow-indigo-500/15 transition-all duration-500 group-hover:scale-105 group-hover:bg-white/20"
+              className="relative cursor-pointer bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-2xl shadow-blue-500/5 hover:shadow-blue-500/15 transition-all duration-500 group-hover:scale-105 group-hover:bg-white/20"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
               <div className="flex">
                 <div className="h-29 w-28 md:h-48 md:w-48 flex-shrink-0 overflow-hidden">
@@ -84,7 +85,7 @@ export default function FeaturedMinumanSection({
 
                 <div className="relative z-10 p-4 md:p-8 flex-1 flex flex-col justify-center">
                   <div className="flex items-center justify-between mb-2 md:mb-4">
-                    <span className="text-xs font-semibold text-indigo-700 bg-indigo-100/90 px-2 md:px-3 py-1 md:py-1.5 rounded-full">
+                    <span className="text-xs font-semibold text-blue-700 bg-blue-100/90 px-2 md:px-3 py-1 md:py-1.5 rounded-full">
                       Minuman
                     </span>
                     <div className="flex items-center space-x-2">
@@ -112,7 +113,7 @@ export default function FeaturedMinumanSection({
                     </div>
                   </div>
 
-                  <h3 className="font-bold text-slate-800 mb-2 md:mb-4 text-sm md:text-xl group-hover:text-indigo-600 transition-colors duration-200 line-clamp-2">
+                  <h3 className="font-bold text-slate-800 mb-2 md:mb-4 text-sm md:text-xl group-hover:text-blue-600 transition-colors duration-200 line-clamp-2">
                     {recipe.name}
                   </h3>
 

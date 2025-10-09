@@ -44,7 +44,6 @@ export default function FeaturedMakananSection({
     };
   }, [featuredMakanan]); // Tambahkan dependency
 
-  // ... sisa kode tidak berubah
   return (
     <section>
       <div className="flex items-center justify-between mb-6 md:mb-8">
