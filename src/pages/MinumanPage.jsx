@@ -1,5 +1,5 @@
 // src/pages/MinumanPage.jsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react"; // 1. Impor useMemo
 import { ResepMinuman } from "../data/minuman";
 import RecipeGrid from "../components/minuman/RecipeGrid";
 import SearchBar from "../components/common/SearchBar";
@@ -14,7 +14,9 @@ export default function MinumanPage({
   const [filteredRecipes, setFilteredRecipes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [recipesPerPage] = useState(3);
-  const allMinuman = Object.values(ResepMinuman.resep);
+
+  // 2. Gunakan useMemo agar array tidak dibuat ulang setiap render
+  const allMinuman = useMemo(() => Object.values(ResepMinuman.resep), []);
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
@@ -23,9 +25,8 @@ export default function MinumanPage({
     );
     setFilteredRecipes(filtered);
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [searchQuery, allMinuman]);
 
-  // Logika untuk paginasi
   const indexOfLastRecipe = currentPage * recipesPerPage;
   const indexOfFirstRecipe = indexOfLastRecipe - recipesPerPage;
   const currentRecipes = filteredRecipes.slice(
@@ -34,7 +35,6 @@ export default function MinumanPage({
   );
   const totalPages = Math.ceil(filteredRecipes.length / recipesPerPage);
 
-  // Fungsi untuk menangani klik pada tombol paginasi
   const handlePageChange = (pageNumber) => {
     if (pageNumber > 0 && pageNumber <= totalPages) {
       setCurrentPage(pageNumber);

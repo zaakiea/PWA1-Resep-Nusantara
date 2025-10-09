@@ -1,35 +1,130 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+// src/App.jsx
+import { useState, useEffect } from "react";
+import SplashScreen from "./pages/SplashScreen";
+import HomePage from "./pages/HomePage";
+import MakananPage from "./pages/MakananPage";
+import MinumanPage from "./pages/MinumanPage";
+import ProfilePage from "./pages/ProfilePage";
+import FavoritePage from "./pages/FavoritePage";
+import RecipeDetailPage from "./pages/RecipeDetailPage";
+import DesktopNavbar from "./components/navbar/DesktopNavbar";
+import MobileNavbar from "./components/navbar/MobileNavbar";
+import PWABadge from "./PWABadge";
+import { ResepMakanan } from "./data/makanan";
+import { ResepMinuman } from "./data/minuman";
 
-function App() {
-  const [count, setCount] = useState(0)
+// Ganti nama dari AppRoot menjadi App dan ekspor
+export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
+  const [currentPage, setCurrentPage] = useState("home");
+  const [selectedRecipe, setSelectedRecipe] = useState(null);
+  const [favorites, setFavorites] = useState(() => {
+    const savedFavorites = localStorage.getItem("favorites");
+    return savedFavorites ? JSON.parse(savedFavorites) : [];
+  });
+
+  const allRecipes = [
+    ...Object.values(ResepMakanan.resep),
+    ...Object.values(ResepMinuman.resep),
+  ];
+
+  useEffect(() => {
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+  }, [favorites]);
+
+  const handleSplashComplete = () => {
+    setShowSplash(false);
+  };
+
+  const handleNavigation = (page) => {
+    setSelectedRecipe(null);
+    setCurrentPage(page);
+  };
+
+  const handleSelectRecipe = (recipe) => {
+    setSelectedRecipe(recipe);
+  };
+
+  const handleBack = () => {
+    setSelectedRecipe(null);
+  };
+
+  const toggleFavorite = (recipeId) => {
+    setFavorites((prevFavorites) => {
+      if (prevFavorites.includes(recipeId)) {
+        return prevFavorites.filter((id) => id !== recipeId);
+      } else {
+        return [...prevFavorites, recipeId];
+      }
+    });
+  };
+
+  const favoriteRecipes = allRecipes.filter((recipe) =>
+    favorites.includes(recipe.id)
+  );
+
+  const renderCurrentPage = () => {
+    if (selectedRecipe) {
+      return <RecipeDetailPage recipe={selectedRecipe} onBack={handleBack} />;
+    }
+
+    switch (currentPage) {
+      case "home":
+        return (
+          <HomePage
+            onSelectRecipe={handleSelectRecipe}
+            toggleFavorite={toggleFavorite}
+            favorites={favorites}
+          />
+        );
+      case "makanan":
+        return (
+          <MakananPage
+            onSelectRecipe={handleSelectRecipe}
+            toggleFavorite={toggleFavorite}
+            favorites={favorites}
+          />
+        );
+      case "minuman":
+        return (
+          <MinumanPage
+            onSelectRecipe={handleSelectRecipe}
+            toggleFavorite={toggleFavorite}
+            favorites={favorites}
+          />
+        );
+      case "favorite":
+        return (
+          <FavoritePage
+            favoriteRecipes={favoriteRecipes}
+            onSelectRecipe={handleSelectRecipe}
+            toggleFavorite={toggleFavorite}
+            favoriteIds={favorites}
+          />
+        );
+      case "profile":
+        return <ProfilePage />;
+      default:
+        return (
+          <HomePage
+            onSelectRecipe={handleSelectRecipe}
+            toggleFavorite={toggleFavorite}
+            favorites={favorites}
+          />
+        );
+    }
+  };
+
+  if (showSplash) {
+    return <SplashScreen onComplete={handleSplashComplete} />;
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className="min-h-screen bg-gray-50">
+      <DesktopNavbar currentPage={currentPage} onNavigate={handleNavigation} />
+      <main className="min-h-screen">{renderCurrentPage()}</main>
+      <MobileNavbar currentPage={currentPage} onNavigate={handleNavigation} />
+      <PWABadge />
+    </div>
+  );
 }
-
-export default App

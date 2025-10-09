@@ -7,14 +7,17 @@ import FeaturedMakananSection from "../components/home/FeaturedMakananSection";
 import FeaturedMinumanSection from "../components/home/FeaturedMinumanSection";
 import SearchBar from "../components/common/SearchBar";
 
-export default function HomePage({ onSelectRecipe }) {
+export default function HomePage({
+  onSelectRecipe,
+  toggleFavorite,
+  favorites,
+}) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const handleSearchChange = (event) => {
     setSearchQuery(event.target.value);
   };
 
-  // Logika filter dipindahkan langsung ke dalam render function
   const allMakanan = Object.values(ResepMakanan.resep);
   const allMinuman = Object.values(ResepMinuman.resep);
 
@@ -22,12 +25,10 @@ export default function HomePage({ onSelectRecipe }) {
   let displayedMinuman;
 
   if (searchQuery.trim() === "") {
-    // Jika search bar kosong, tampilkan resep unggulan
     displayedMakanan = allMakanan.slice(0, 3);
     displayedMinuman = allMinuman.slice(0, 2);
   } else {
     const lowercasedQuery = searchQuery.toLowerCase();
-    // Jika ada query, filter semua resep
     displayedMakanan = allMakanan.filter((recipe) =>
       recipe.name.toLowerCase().includes(lowercasedQuery)
     );
@@ -39,11 +40,7 @@ export default function HomePage({ onSelectRecipe }) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 pb-20 md:pb-8">
       <HeroSection />
-      {/* Main Content */}
-      <main
-        className="max-w-7xl mx-auto px-4 md:px-8
-space-y-12 md:space-y-16"
-      >
+      <main className="max-w-7xl mx-auto px-4 md:px-8 space-y-12 md:space-y-16">
         <SearchBar
           value={searchQuery}
           onChange={handleSearchChange}
@@ -52,10 +49,14 @@ space-y-12 md:space-y-16"
         <FeaturedMakananSection
           featuredMakanan={displayedMakanan}
           onSelectRecipe={onSelectRecipe}
+          toggleFavorite={toggleFavorite}
+          favorites={favorites}
         />
         <FeaturedMinumanSection
           featuredMinuman={displayedMinuman}
           onSelectRecipe={onSelectRecipe}
+          toggleFavorite={toggleFavorite}
+          favorites={favorites}
         />
       </main>
     </div>

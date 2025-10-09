@@ -1,5 +1,5 @@
 // src/pages/MakananPage.jsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react"; // 1. Impor useMemo
 import { ResepMakanan } from "../data/makanan";
 import RecipeGrid from "../components/makanan/RecipeGrid";
 import SearchBar from "../components/common/SearchBar";
@@ -14,7 +14,9 @@ export default function MakananPage({
   const [filteredRecipes, setFilteredRecipes] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [recipesPerPage] = useState(3);
-  const allMakanan = Object.values(ResepMakanan.resep);
+
+  // 2. Gunakan useMemo agar array tidak dibuat ulang setiap render
+  const allMakanan = useMemo(() => Object.values(ResepMakanan.resep), []);
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
@@ -22,10 +24,9 @@ export default function MakananPage({
       recipe.name.toLowerCase().includes(lowercasedQuery)
     );
     setFilteredRecipes(filtered);
-    setCurrentPage(1); // Selalu kembali ke halaman 1 saat ada pencarian baru
-  }, [searchQuery]);
+    setCurrentPage(1);
+  }, [searchQuery, allMakanan]);
 
-  // Kalkulasi untuk data yang akan ditampilkan di halaman saat ini
   const indexOfLastRecipe = currentPage * recipesPerPage;
   const indexOfFirstRecipe = indexOfLastRecipe - recipesPerPage;
   const currentRecipes = filteredRecipes.slice(
@@ -34,7 +35,6 @@ export default function MakananPage({
   );
   const totalPages = Math.ceil(filteredRecipes.length / recipesPerPage);
 
-  // Fungsi yang akan dijalankan saat tombol paginasi di-klik
   const handlePageChange = (pageNumber) => {
     if (pageNumber > 0 && pageNumber <= totalPages) {
       setCurrentPage(pageNumber);

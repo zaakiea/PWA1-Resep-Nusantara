@@ -1,11 +1,12 @@
-// src/components/MobileNavbar.jsx
-import { Home, ChefHat, Coffee, User } from "lucide-react";
+// src/components/navbar/MobileNavbar.jsx
+import { Home, ChefHat, Coffee, User, Heart } from "lucide-react"; // Import Heart
 
 export default function MobileNavbar({ currentPage, onNavigate }) {
   const navItems = [
     { id: "home", label: "Beranda", icon: Home },
     { id: "makanan", label: "Makanan", icon: ChefHat },
     { id: "minuman", label: "Minuman", icon: Coffee },
+    { id: "favorite", label: "Favorit", icon: Heart }, // Tambahkan ini
     { id: "profile", label: "Profile", icon: User },
   ];
 
@@ -28,6 +29,9 @@ export default function MobileNavbar({ currentPage, onNavigate }) {
                 size={20}
                 className="mb-1"
                 strokeWidth={isActive ? 2 : 1.5}
+                fill={
+                  isActive && item.id === "favorite" ? "currentColor" : "none"
+                }
               />
               <span className="text-xs font-medium">{item.label}</span>
             </button>

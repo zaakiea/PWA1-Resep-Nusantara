@@ -1,4 +1,4 @@
-// src/components/DesktopNavbar.jsx
+// src/components/navbar/DesktopNavbar.jsx
 import logoUrl from "../../assets/LOGORN.png";
 
 export default function DesktopNavbar({ currentPage, onNavigate }) {
@@ -6,6 +6,7 @@ export default function DesktopNavbar({ currentPage, onNavigate }) {
     { id: "home", label: "Beranda" },
     { id: "makanan", label: "Makanan" },
     { id: "minuman", label: "Minuman" },
+    { id: "favorite", label: "Favorit" }, // Tambahkan ini
     { id: "profile", label: "Profile" },
   ];
 

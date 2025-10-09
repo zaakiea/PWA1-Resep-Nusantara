@@ -1,8 +1,13 @@
 // src/components/makanan/RecipeGrid.jsx
-import { Clock, Star, ChefHat } from "lucide-react";
+import { Clock, Star, ChefHat, Heart } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
-export default function RecipeGrid({ recipes }) {
+export default function RecipeGrid({
+  recipes,
+  onSelectRecipe,
+  toggleFavorite,
+  favorites,
+}) {
   const [visibleCards, setVisibleCards] = useState(new Set());
   const cardRefs = useRef([]);
 
@@ -32,7 +37,9 @@ export default function RecipeGrid({ recipes }) {
     });
 
     return () => {
-      observer.disconnect();
+      cardRefs.current.forEach((ref) => {
+        if (ref) observer.unobserve(ref);
+      });
     };
   }, [recipes]);
 
@@ -56,29 +63,54 @@ export default function RecipeGrid({ recipes }) {
                 : "translate-y-8 opacity-0"
             }`}
           >
-            <div className="relative bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-2xl shadow-blue-500/5 hover:shadow-blue-500/15 transition-all duration-500 cursor-pointer group-hover:scale-105 group-hover:bg-white/20">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative h-32 md:h-56 overflow-hidden">
-                <img
-                  src={recipe.image_url}
-                  alt={recipe.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+            <div className="relative bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-2xl shadow-blue-500/5 hover:shadow-blue-500/15 transition-all duration-500 group-hover:scale-105 group-hover:bg-white/20">
+              <div
+                onClick={() => onSelectRecipe(recipe)}
+                className="cursor-pointer"
+              >
+                <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="relative h-32 md:h-56 overflow-hidden">
+                  <img
+                    src={recipe.image_url}
+                    alt={recipe.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+                </div>
               </div>
               <div className="relative z-10 p-4 md:p-8">
                 <div className="flex items-center justify-between mb-3 md:mb-4">
                   <span className="text-xs font-semibold text-blue-700 bg-blue-100/90 px-2 md:px-3 py-1 md:py-1.5 rounded-full">
                     Makanan
                   </span>
-                  <div className="flex items-center space-x-1 bg-white/90 px-2 py-1 rounded-full">
-                    <Star className="w-3 h-3 md:w-4 md:h-4 text-yellow-500 fill-current" />
-                    <span className="text-xs md:text-sm font-semibold text-slate-700">
-                      4.8
-                    </span>
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleFavorite(recipe.id);
+                      }}
+                      className="p-2 rounded-full hover:bg-red-100 transition-colors"
+                    >
+                      <Heart
+                        className={`w-5 h-5 ${
+                          favorites.includes(recipe.id)
+                            ? "text-red-500 fill-current"
+                            : "text-slate-400"
+                        }`}
+                      />
+                    </button>
+                    <div className="flex items-center space-x-1 bg-white/90 px-2 py-1 rounded-full">
+                      <Star className="w-3 h-3 md:w-4 md:h-4 text-yellow-500 fill-current" />
+                      <span className="text-xs md:text-sm font-semibold text-slate-700">
+                        4.8
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <h3 className="font-bold text-slate-800 mb-3 md:mb-4 text-base md:text-xl group-hover:text-blue-600 transition-colors duration-200 line-clamp-2">
+                <h3
+                  onClick={() => onSelectRecipe(recipe)}
+                  className="cursor-pointer font-bold text-slate-800 mb-3 md:mb-4 text-base md:text-xl group-hover:text-blue-600 transition-colors duration-200 line-clamp-2"
+                >
                   {recipe.name}
                 </h3>
                 <div className="flex items-center justify-between text-xs md:text-sm text-slate-600">

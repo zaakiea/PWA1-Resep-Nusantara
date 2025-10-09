@@ -1,12 +1,20 @@
 // src/components/home/FeaturedMinumanSection.jsx
-import { Clock, Star, Coffee } from "lucide-react";
+import { Clock, Star, Coffee, Heart } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
-export default function FeaturedMinumanSection({ featuredMinuman }) {
+export default function FeaturedMinumanSection({
+  featuredMinuman,
+  onSelectRecipe,
+  toggleFavorite,
+  favorites,
+}) {
   const [visibleMinuman, setVisibleMinuman] = useState(new Set());
   const minumanRefs = useRef([]);
+  const safeFavorites = Array.isArray(favorites) ? favorites : [];
 
   useEffect(() => {
+    const currentRefs = minumanRefs.current; // Simpan ref.current ke variabel
+
     const observerMinuman = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -21,7 +29,7 @@ export default function FeaturedMinumanSection({ featuredMinuman }) {
       { threshold: 0.1 }
     );
 
-    minumanRefs.current.forEach((ref, index) => {
+    currentRefs.forEach((ref, index) => {
       if (ref) {
         ref.dataset.index = index;
         observerMinuman.observe(ref);
@@ -29,10 +37,14 @@ export default function FeaturedMinumanSection({ featuredMinuman }) {
     });
 
     return () => {
-      observerMinuman.disconnect();
+      // Gunakan variabel di dalam cleanup
+      currentRefs.forEach((ref) => {
+        if (ref) observerMinuman.unobserve(ref);
+      });
     };
-  }, []);
+  }, [featuredMinuman]); // Tambahkan dependency
 
+  // ... sisa kode tidak berubah
   return (
     <section>
       <div className="flex items-center justify-between mb-6 md:mb-8">
@@ -55,11 +67,13 @@ export default function FeaturedMinumanSection({ featuredMinuman }) {
                 : "translate-y-8 opacity-0"
             }`}
           >
-            <div className="relative bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-2xl shadow-indigo-500/5 hover:shadow-indigo-500/15 transition-all duration-500 cursor-pointer group-hover:scale-105 group-hover:bg-white/20">
+            <div
+              onClick={() => onSelectRecipe(recipe)}
+              className="relative cursor-pointer bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-2xl shadow-indigo-500/5 hover:shadow-indigo-500/15 transition-all duration-500 group-hover:scale-105 group-hover:bg-white/20"
+            >
               <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
               <div className="flex">
-                {/* Recipe Image */}
                 <div className="h-29 w-28 md:h-48 md:w-48 flex-shrink-0 overflow-hidden">
                   <img
                     src={recipe.image_url}
@@ -73,11 +87,28 @@ export default function FeaturedMinumanSection({ featuredMinuman }) {
                     <span className="text-xs font-semibold text-indigo-700 bg-indigo-100/90 px-2 md:px-3 py-1 md:py-1.5 rounded-full">
                       Minuman
                     </span>
-                    <div className="flex items-center space-x-1 bg-white/90 px-2 py-1 rounded-full">
-                      <Star className="w-3 h-3 md:w-4 md:h-4 text-yellow-500 fill-current" />
-                      <span className="text-xs md:text-sm font-semibold text-slate-700">
-                        4.7
-                      </span>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(recipe.id);
+                        }}
+                        className="p-2 rounded-full hover:bg-red-100 transition-colors"
+                      >
+                        <Heart
+                          className={`w-5 h-5 ${
+                            safeFavorites.includes(recipe.id)
+                              ? "text-red-500 fill-current"
+                              : "text-slate-400"
+                          }`}
+                        />
+                      </button>
+                      <div className="flex items-center space-x-1 bg-white/90 px-2 py-1 rounded-full">
+                        <Star className="w-3 h-3 md:w-4 md:h-4 text-yellow-500 fill-current" />
+                        <span className="text-xs md:text-sm font-semibold text-slate-700">
+                          4.7
+                        </span>
+                      </div>
                     </div>
                   </div>
 
