@@ -7,7 +7,7 @@ export default function FeaturedMinumanSection({
   onSelectRecipe,
   toggleFavorite,
   favorites,
-  onNavigate,
+  onNavigate, // Terima prop onNavigate
 }) {
   const [visibleMinuman, setVisibleMinuman] = useState(new Set());
   const minumanRefs = useRef([]);
@@ -50,7 +50,7 @@ export default function FeaturedMinumanSection({
           Resep Minuman
         </h2>
         <button
-          onClick={onNavigate}
+          onClick={onNavigate} // Tambahkan onClick di sini
           className="text-slate-500 hover:text-slate-600 font-medium text-xs md:text-sm transition-colors duration-200 hover:underline"
         >
           Lihat Semua

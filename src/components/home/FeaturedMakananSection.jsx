@@ -7,14 +7,14 @@ export default function FeaturedMakananSection({
   onSelectRecipe,
   toggleFavorite,
   favorites,
+  onNavigate, // Terima prop onNavigate
 }) {
   const [visibleMakanan, setVisibleMakanan] = useState(new Set());
   const makananRefs = useRef([]);
   const safeFavorites = Array.isArray(favorites) ? favorites : [];
 
   useEffect(() => {
-    const currentRefs = makananRefs.current; // Simpan ref.current ke variabel
-
+    const currentRefs = makananRefs.current;
     const observerMakanan = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -37,12 +37,11 @@ export default function FeaturedMakananSection({
     });
 
     return () => {
-      // Gunakan variabel di dalam cleanup
       currentRefs.forEach((ref) => {
         if (ref) observerMakanan.unobserve(ref);
       });
     };
-  }, [featuredMakanan]); // Tambahkan dependency
+  }, [featuredMakanan]);
 
   return (
     <section>
@@ -50,7 +49,10 @@ export default function FeaturedMakananSection({
         <h2 className="text-xl md:text-3xl font-bold text-slate-800">
           Resep Makanan
         </h2>
-        <button className="text-slate-500 hover:text-slate-600 font-medium text-xs md:text-sm transition-colors duration-200 hover:underline">
+        <button
+          onClick={onNavigate} // Tambahkan onClick di sini
+          className="text-slate-500 hover:text-slate-600 font-medium text-xs md:text-sm transition-colors duration-200 hover:underline"
+        >
           Lihat Semua
         </button>
       </div>
@@ -70,16 +72,15 @@ export default function FeaturedMakananSection({
               onClick={() => onSelectRecipe(recipe)}
               className="relative cursor-pointer bg-white/15 backdrop-blur-xl border border-white/25 rounded-2xl md:rounded-3xl overflow-hidden shadow-lg md:shadow-2xl shadow-blue-500/5 hover:shadow-blue-500/15 transition-all duration-500 group-hover:scale-105 group-hover:bg-white/20"
             >
-              <div>
-                <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="relative h-32 md:h-56 overflow-hidden">
-                  <img
-                    src={recipe.image_url}
-                    alt={recipe.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
-                </div>
+              <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+              <div className="relative h-32 md:h-56 overflow-hidden">
+                <img
+                  src={recipe.image_url}
+                  alt={recipe.name}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
               </div>
 
               <div className="relative z-10 p-4 md:p-8">

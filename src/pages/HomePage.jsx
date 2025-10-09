@@ -1,5 +1,5 @@
 // src/pages/HomePage.jsx
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ResepMakanan } from "../data/makanan";
 import { ResepMinuman } from "../data/minuman";
 import HeroSection from "../components/home/HeroSection";
@@ -11,6 +11,7 @@ export default function HomePage({
   onSelectRecipe,
   toggleFavorite,
   favorites,
+  onNavigate, // Terima prop onNavigate
 }) {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -18,8 +19,8 @@ export default function HomePage({
     setSearchQuery(event.target.value);
   };
 
-  const allMakanan = Object.values(ResepMakanan.resep);
-  const allMinuman = Object.values(ResepMinuman.resep);
+  const allMakanan = useMemo(() => Object.values(ResepMakanan.resep), []);
+  const allMinuman = useMemo(() => Object.values(ResepMinuman.resep), []);
 
   let displayedMakanan;
   let displayedMinuman;
@@ -51,12 +52,14 @@ export default function HomePage({
           onSelectRecipe={onSelectRecipe}
           toggleFavorite={toggleFavorite}
           favorites={favorites}
+          onNavigate={() => onNavigate("makanan")} // Teruskan ke komponen Makanan
         />
         <FeaturedMinumanSection
           featuredMinuman={displayedMinuman}
           onSelectRecipe={onSelectRecipe}
           toggleFavorite={toggleFavorite}
           favorites={favorites}
+          onNavigate={() => onNavigate("minuman")} // Teruskan ke komponen Minuman
         />
       </main>
     </div>
