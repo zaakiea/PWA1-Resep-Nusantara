@@ -2,12 +2,11 @@
 import RecipeGrid from "../components/makanan/RecipeGrid";
 
 export default function FavoritePage({
-  favoriteRecipes, // Nama prop diubah dari 'favorites'
+  favoriteRecipes,
   onSelectRecipe,
   toggleFavorite,
-  favoriteIds, // Prop baru untuk daftar ID
+  favoriteIds,
 }) {
-  // Pengaman untuk mencegah error jika prop tidak terdefinisi
   if (!favoriteRecipes || !favoriteIds) {
     return (
       <div className="text-center py-16">
@@ -30,7 +29,8 @@ export default function FavoritePage({
             recipes={favoriteRecipes}
             onSelectRecipe={onSelectRecipe}
             toggleFavorite={toggleFavorite}
-            favorites={favoriteIds} // Menggunakan prop baru yang berisi daftar ID
+            favorites={favoriteIds}
+            showTitle={false} // 3. Tambahkan prop ini
           />
         ) : (
           <div className="text-center py-16">

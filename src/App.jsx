@@ -13,7 +13,6 @@ import PWABadge from "./PWABadge";
 import { ResepMakanan } from "./data/makanan";
 import { ResepMinuman } from "./data/minuman";
 
-// Ganti nama dari AppRoot menjadi App dan ekspor
 export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [currentPage, setCurrentPage] = useState("home");
@@ -75,6 +74,7 @@ export default function App() {
             onSelectRecipe={handleSelectRecipe}
             toggleFavorite={toggleFavorite}
             favorites={favorites}
+            onNavigate={handleNavigation} // Ditambahkan untuk navigasi
           />
         );
       case "makanan":
@@ -110,6 +110,7 @@ export default function App() {
             onSelectRecipe={handleSelectRecipe}
             toggleFavorite={toggleFavorite}
             favorites={favorites}
+            onNavigate={handleNavigation} // Ditambahkan untuk navigasi
           />
         );
     }
